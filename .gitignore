@@ -1,0 +1,24 @@
+# Secrets
+.env
+
+# Data (download locally, see README)
+data/**/*
+!data/**/
+!data/**/.gitkeep
+
+# Saved models
+models/*
+!models/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
