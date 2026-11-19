@@ -9,4 +9,5 @@ requests>=2.32
 beautifulsoup4>=4.12
 python-dotenv>=1.0
 kaggle>=1.6
+kagglehub>=0.3
 joblib>=1.4
