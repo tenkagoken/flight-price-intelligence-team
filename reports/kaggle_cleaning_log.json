@@ -1,0 +1,33 @@
+{
+  "rows_raw": 300261,
+  "dropped_corrupt_duration": 4,
+  "dropped_exact_duplicates": 2,
+  "rows_after_removal": 300255,
+  "rows_clean": 300255,
+  "columns": [
+    "date",
+    "days_left",
+    "airline",
+    "flight",
+    "source_city",
+    "destination_city",
+    "dep_time_hhmm",
+    "departure_time",
+    "arr_time_hhmm",
+    "arrival_time",
+    "arrival_day_offset",
+    "stops",
+    "stops_label",
+    "via",
+    "duration_minutes",
+    "duration_hours",
+    "class",
+    "price",
+    "is_price_outlier",
+    "is_duration_outlier"
+  ],
+  "price_outliers_flagged": 17400,
+  "duration_outliers_flagged": 1860,
+  "booking_date_assumed": "2022-02-10",
+  "currency": "INR"
+}

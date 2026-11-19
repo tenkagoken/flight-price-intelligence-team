@@ -1,0 +1,11 @@
+{
+  "rows_raw": 775,
+  "destination_pages": 285,
+  "dropped_duplicates": 51,
+  "rows_clean": 724,
+  "active_deals": 13,
+  "placeholder_card_prices": 75,
+  "price_mismatches_flagged": 21,
+  "currency": "USD",
+  "scraped_at_utc": "2026-11-19T20:50:49Z"
+}

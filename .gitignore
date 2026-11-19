@@ -1,10 +1,9 @@
 # Secrets
 .env
 
-# Data (download locally, see README)
-data/**/*
-!data/**/
-!data/**/.gitkeep
+# Raw downloads (re-create with: python -m src.data.download_kaggle)
+data/raw/*
+!data/raw/.gitkeep
 
 # Saved models
 models/*

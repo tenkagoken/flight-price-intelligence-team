@@ -21,18 +21,19 @@ Predict flight ticket prices and tell travelers whether a current price is **che
 ```
 flight-price-intelligence/
 ├── data/
-│   ├── raw/                  # Original Kaggle CSVs (not committed)
-│   ├── clean/                # Cleaned datasets (not committed)
+│   ├── raw/                  # Original Kaggle CSVs (not committed, see "Get the Kaggle data")
+│   ├── clean/                # Cleaned datasets ready for modelling
 │   └── external/
-│       ├── aviationstack/    # API pulls (not committed)
-│       └── scraped/          # Scraped deals (not committed)
-├── notebooks/                # EDA and experiments (prefix with number + initials, e.g. 01_eda_mb.ipynb)
+│       ├── aviationstack/    # API pulls (raw + clean)
+│       └── scraped/          # Scraped deals (raw + clean)
+├── notebooks/                # Cleaning and analysis notebooks, run in number order
 ├── src/
-│   ├── api/                  # Aviationstack client and standardization
+│   ├── data/                 # Kaggle download script
+│   ├── api/                  # Aviationstack client
 │   ├── scraping/             # I Know The Pilot scraper
 │   └── models/               # Feature engineering, training, evaluation
 ├── models/                   # Saved model files (not committed)
-├── reports/figures/          # Charts for the final report
+├── reports/                  # Cleaning logs and charts
 ├── .env.example              # Template for API keys
 └── requirements.txt
 ```
@@ -46,28 +47,36 @@ python -m venv .venv
 # Windows:   .venv\Scripts\activate
 # Mac/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env    # then put your own API key in .env
+cp .env.example .env    # then put your own API key in .env (never in .env.example, which is committed)
 ```
 
 ### Get the Kaggle data
 
-Option A: download the ZIP from the Kaggle page and extract the CSVs into `data/raw/`.
-
-Option B: with the Kaggle API (needs `~/.kaggle/kaggle.json`):
-
 ```bash
-kaggle datasets download -d shubhambathwal/flight-price-prediction -p data/raw --unzip
+python -m src.data.download_kaggle
 ```
+
+This uses `kagglehub` and needs no Kaggle account. You can also download the ZIP from the Kaggle page and extract the CSVs into `data/raw/`.
+
+## Cleaned data
+
+| File | Rows | Made by |
+|---|---|---|
+| `data/clean/flights_clean.csv` | 300,255 | `notebooks/01_kaggle_cleaning.ipynb` |
+| `data/external/scraped/iktp_deals_clean.csv` | 724 | `src/scraping/iktp_scraper.py` → `notebooks/03_iktp_deals_cleaning.ipynb` |
+| `data/external/aviationstack/flights_clean.csv` | 902 | `src/api/aviationstack_client.py` → `notebooks/02_aviationstack_cleaning.ipynb` |
+
+Each notebook shows every cleaning step with its output, explains each decision, and ends with a data dictionary. Counts of what was removed or flagged are saved in `reports/*_cleaning_log.json`.
 
 ## Roadmap
 
-- [ ] 1. Acquire Kaggle data
+- [x] 1. Acquire Kaggle data
 - [ ] 2. Exploratory data analysis
-- [ ] 3. Data cleaning (missing values, duplicates, formats, outliers)
+- [x] 3. Data cleaning (missing values, duplicates, formats, outliers)
 - [ ] 4. Feature encoding and engineering
 - [ ] 5. Baseline model, then Random Forest / gradient boosting (MAE, RMSE, R²)
-- [ ] 6. Aviationstack API integration
-- [ ] 7. I Know The Pilot scraper (respect robots.txt and rate limits)
+- [x] 6. Aviationstack API integration
+- [x] 7. I Know The Pilot scraper (respect robots.txt and rate limits)
 - [ ] 8. Price-fairness logic (cheap / fair / expensive)
 - [ ] 9. Report and dashboard
 
@@ -77,4 +86,4 @@ kaggle datasets download -d shubhambathwal/flight-price-prediction -p data/raw -
 2. Work on a branch: `git checkout -b feature/short-name`
 3. Commit small, clear changes.
 4. Push and open a Pull Request; get one teammate to review before merging into `main`.
-5. **Never commit** data files, `.env`, or API keys.
+5. **Never commit** raw downloads, `.env`, or API keys.
