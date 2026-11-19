@@ -14,8 +14,8 @@ Setup
 Output
     data/external/aviationstack/flights_raw.json   (one record per flight, untouched)
 
-Note: the free plan only supports plain HTTP, so the key travels unencrypted.
-Use a key made only for this project.
+Use HTTPS (the default here): the free plan accepts it, and some internet
+providers intercept plain-HTTP requests.
 """
 
 from __future__ import annotations
@@ -63,7 +63,7 @@ def main() -> None:
     key = os.getenv("AVIATIONSTACK_API_KEY", "").strip()
     if not key or key == "your_key_here":
         raise SystemExit("Set AVIATIONSTACK_API_KEY in .env first (see .env.example).")
-    base_url = os.getenv("AVIATIONSTACK_BASE_URL", "http://api.aviationstack.com/v1")
+    base_url = os.getenv("AVIATIONSTACK_BASE_URL", "https://api.aviationstack.com/v1")
 
     pulled_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     records: list[dict] = []
