@@ -1,0 +1,10 @@
+{
+  "records_raw": 2506,
+  "codeshare_listings_removed": 1604,
+  "physical_flights": 902,
+  "routes": 30,
+  "duration_suspect_flagged": 0,
+  "cancelled": 24,
+  "times": "local Asia/Kolkata (API's +00:00 label ignored)",
+  "pulled_at_utc": "2026-11-19T21:12:21Z"
+}
