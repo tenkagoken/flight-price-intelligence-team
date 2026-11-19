@@ -47,7 +47,7 @@ python -m venv .venv
 # Windows:   .venv\Scripts\activate
 # Mac/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env    # then put your own API key in .env
+cp .env.example .env    # then put your own API key in .env (never in .env.example, which is committed)
 ```
 
 ### Get the Kaggle data
@@ -64,7 +64,7 @@ This uses `kagglehub` and needs no Kaggle account. You can also download the ZIP
 |---|---|---|
 | `data/clean/flights_clean.csv` | 300,255 | `notebooks/01_kaggle_cleaning.ipynb` |
 | `data/external/scraped/iktp_deals_clean.csv` | 724 | `src/scraping/iktp_scraper.py` → `notebooks/03_iktp_deals_cleaning.ipynb` |
-| `data/external/aviationstack/` | not yet | `src/api/aviationstack_client.py` (needs an API key in `.env`) |
+| `data/external/aviationstack/flights_clean.csv` | 902 | `src/api/aviationstack_client.py` → `notebooks/02_aviationstack_cleaning.ipynb` |
 
 Each notebook shows every cleaning step with its output, explains each decision, and ends with a data dictionary. Counts of what was removed or flagged are saved in `reports/*_cleaning_log.json`.
 
@@ -75,7 +75,7 @@ Each notebook shows every cleaning step with its output, explains each decision,
 - [x] 3. Data cleaning (missing values, duplicates, formats, outliers)
 - [ ] 4. Feature encoding and engineering
 - [ ] 5. Baseline model, then Random Forest / gradient boosting (MAE, RMSE, R²)
-- [ ] 6. Aviationstack API integration
+- [x] 6. Aviationstack API integration
 - [x] 7. I Know The Pilot scraper (respect robots.txt and rate limits)
 - [ ] 8. Price-fairness logic (cheap / fair / expensive)
 - [ ] 9. Report and dashboard
