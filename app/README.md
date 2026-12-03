@@ -9,6 +9,21 @@ This folder contains the **Decision Making + Streamlit application + presentatio
 - Model loading from the repo's `models/model.joblib` (made by `notebooks/06_model_training.ipynb`).
 - A presentation template with clearly marked placeholders for results that must come from the team.
 
+## Pages
+
+| Page | File | What it shows |
+|---|---|---|
+| Overview | `views/overview.py` | the business problem, how the app works, and the decision each verdict leads to |
+| Data insights | `views/insights.py` | interactive charts of what drives the price (lead time, airline, stops, departure time, route), per class |
+| Model performance | `views/performance.py` | train vs test scores of every model, the hyperparameter search, feature importance (from `models/model_metrics.json`) |
+| Check a fare | `views/predict.py` | enter a flight and a fare, get the predicted price, the verdict, what to do, and cheaper airlines on the same route |
+
+`app.py` only sets up the navigation; shared loaders and the decision rule live in `common.py`.
+
+## Hosting (Streamlit Community Cloud)
+
+Deployed from this repo with **main file path** `app/app.py` and **Python 3.13**; dependencies come from `app/requirements.txt`. Any push to `main` redeploys it.
+
 ## 2. Important integration requirement
 
 The app expects `models/model.joblib` to be a **complete fitted scikit-learn pipeline** that includes preprocessing (for example, categorical encoding) and prediction.
