@@ -8,6 +8,9 @@ data/raw/*
 # Saved models
 models/*
 !models/.gitkeep
+!models/model.joblib
+!models/model_features.json
+!models/model_metrics.json
 
 # Python
 __pycache__/

@@ -26,13 +26,17 @@ flight-price-intelligence/
 │   └── external/
 │       ├── aviationstack/    # API pulls (raw + clean)
 │       └── scraped/          # Scraped deals (raw + clean)
-├── notebooks/                # Cleaning and analysis notebooks, run in number order
+│   └── feature_engineering/  # Feature table, its encodings, Aviationstack route features
+├── notebooks/                # Run in number order (01-06); model notebooks by Mohammed Ahmed alongside
 ├── src/
 │   ├── data/                 # Kaggle download script
 │   ├── api/                  # Aviationstack client
 │   ├── scraping/             # I Know The Pilot scraper
-│   └── models/               # Feature engineering, training, evaluation
-├── models/                   # Saved model files (not committed)
+│   └── features/             # Feature code shared by notebooks, model pipeline and app
+├── models/                   # model.joblib (final pipeline) + its features and metrics
+├── app/                      # Streamlit app (cheap / reasonable / expensive)
+├── presentation/             # Final_Presentation.pptx (+ the original template)
+├── docs/FINAL_REPORT.md      # Project report
 ├── reports/                  # Cleaning logs and charts
 ├── .env.example              # Template for API keys
 └── requirements.txt
@@ -66,19 +70,39 @@ This uses `kagglehub` and needs no Kaggle account. You can also download the ZIP
 | `data/external/scraped/iktp_deals_clean.csv` | 724 | `src/scraping/iktp_scraper.py` → `notebooks/03_iktp_deals_cleaning.ipynb` |
 | `data/external/aviationstack/flights_clean.csv` | 902 | `src/api/aviationstack_client.py` → `notebooks/02_aviationstack_cleaning.ipynb` |
 
+| `data/feature_engineering/flights_feature_engineering.csv` | 300,255 | `notebooks/05_feature_engineering.ipynb` (rebuilds it exactly) |
+| `data/feature_engineering/route_features_api.csv` | 30 routes | `notebooks/05_feature_engineering.ipynb` |
+
 Each notebook shows every cleaning step with its output, explains each decision, and ends with a data dictionary. Counts of what was removed or flagged are saved in `reports/*_cleaning_log.json`.
+
+## Model and app
+
+| Model (same data and 80/20 split) | MAE (₹) | RMSE (₹) | R² |
+|---|---|---|---|
+| Linear Regression (one-hot) | 4,498 | 6,714 | 0.912 |
+| Random Forest | 1,066 | 2,714 | 0.986 |
+| **XGBoost (final)** | **1,347** | **2,542** | **0.987** |
+
+`notebooks/06_model_training.ipynb` trains all three and saves XGBoost as `models/model.joblib`: one pipeline that takes the app's raw inputs, adds the route and Aviationstack route features, encodes them and predicts the price in INR. Details and limitations: [`docs/FINAL_REPORT.md`](docs/FINAL_REPORT.md).
+
+Run the app from the repo root:
+
+```bash
+pip install -r app/requirements.txt
+streamlit run app/app.py
+```
 
 ## Roadmap
 
 - [x] 1. Acquire Kaggle data
-- [ ] 2. Exploratory data analysis
+- [x] 2. Exploratory data analysis
 - [x] 3. Data cleaning (missing values, duplicates, formats, outliers)
-- [ ] 4. Feature encoding and engineering
-- [ ] 5. Baseline model, then Random Forest / gradient boosting (MAE, RMSE, R²)
+- [x] 4. Feature encoding and engineering
+- [x] 5. Baseline model, then Random Forest / gradient boosting (MAE, RMSE, R²)
 - [x] 6. Aviationstack API integration
 - [x] 7. I Know The Pilot scraper (respect robots.txt and rate limits)
-- [ ] 8. Price-fairness logic (cheap / fair / expensive)
-- [ ] 9. Report and dashboard
+- [x] 8. Price-fairness logic (cheap / fair / expensive)
+- [x] 9. Report and dashboard
 
 ## Team workflow
 
