@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Technical presentation of the Flight Price Intelligence project: data cleaning, API and scraping, feature engineering, model comparison and the Streamlit price-verdict app.">
+<title>Flight Price Intelligence: technical presentation</title>
+<link rel="stylesheet" href="./deck.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<main class="deck" id="deck">
+
+<!-- 1 ─ Title -->
+<section class="slide title-slide" aria-label="Slide 1: title">
+  <div class="head">
+    <h1>Flight Price Intelligence</h1>
+    <p class="lead">A regression model that predicts an Indian domestic ticket price, and an app that tells a traveller whether the fare in front of them is cheap, reasonable or expensive.</p>
+  </div>
+  <div class="stack">
+    <p class="small" style="max-width:none">Code, data, notebooks and model: <span class="mono">github.com/tenkagoken/flight-price-intelligence-team</span>, branch <span class="mono">main</span> at commit <span class="mono">cf7587c</span>.</p>
+    <div class="team">
+      <div><b>Mazen Tamer</b><span>Task 1: Kaggle data, cleaning and EDA</span></div>
+      <div><b>Amr Mohammed</b><span>Task 2: Aviationstack API</span></div>
+      <div><b>Mohammed Khaled</b><span>Task 3: web scraping</span></div>
+      <div><b>Mohammed Ahmed</b><span>Task 4: features and models</span></div>
+      <div><b>Mayar</b><span>Task 5: verdict, app and delivery</span></div>
+    </div>
+  </div>
+  <footer class="foot"><span class="who">Mazen Tamer</span><span class="task">Opening</span><span class="src">README.md</span><span class="n">1 / 14</span></footer>
+</section>
+
+<!-- 2 ─ System map -->
+<section class="slide" aria-label="Slide 2: the system">
+  <div class="head">
+    <h2>Three sources, one model, one app</h2>
+    <p class="lead">Only Kaggle has prices, so it trains the model. The API adds route features. The scraped deals stay outside the model.</p>
+  </div>
+  <svg class="dg" viewBox="0 0 1440 560" role="img" aria-label="Data flow: Kaggle, Aviationstack and I Know The Pilot are cleaned in notebooks 01 to 03; Kaggle and API data feed feature engineering (05), which feeds model training (06) that saves model.joblib, used by the Streamlit app. The scraped deals are kept as context only.">
+    <defs>
+      <marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="head-m"/></marker>
+      <marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="head-a"/></marker>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="head-r"/></marker>
+    </defs>
+    <!-- column 1: sources -->
+    <rect class="box-2" x="0" y="20" width="252" height="120" rx="8"/>
+    <text class="t" x="18" y="56">Kaggle CSVs</text><text class="s" x="18" y="84">300,261 bookings, INR</text><text class="o" x="18" y="118">Mazen</text>
+    <rect class="box-2" x="0" y="220" width="252" height="120" rx="8"/>
+    <text class="t" x="18" y="256">Aviationstack API</text><text class="s" x="18" y="284">30 routes, no prices</text><text class="o" x="18" y="318">Amr</text>
+    <rect class="box-2" x="0" y="420" width="252" height="120" rx="8"/>
+    <text class="t" x="18" y="456">I Know The Pilot</text><text class="s" x="18" y="484">346 pages, USD deals</text><text class="o" x="18" y="518">Mohammed Khaled</text>
+    <!-- column 2: cleaning notebooks -->
+    <rect class="box" x="297" y="20" width="252" height="120" rx="8"/>
+    <text class="t" x="315" y="56">01 Kaggle cleaning</text><text class="s" x="315" y="84">300,255 clean rows</text><text class="m" x="315" y="118">data/clean/</text>
+    <rect class="box" x="297" y="220" width="252" height="120" rx="8"/>
+    <text class="t" x="315" y="256">02 API cleaning</text><text class="s" x="315" y="284">902 real flights</text><text class="m" x="315" y="318">data/external/aviationstack/</text>
+    <rect class="box" x="297" y="420" width="252" height="120" rx="8"/>
+    <text class="t" x="315" y="456">03 Deals cleaning</text><text class="s" x="315" y="484">724 deals</text><text class="m" x="315" y="518">data/external/scraped/</text>
+    <!-- column 3 -->
+    <rect class="box" x="594" y="20" width="252" height="120" rx="8"/>
+    <text class="t" x="612" y="56">04 EDA</text><text class="s" x="612" y="84">what drives price</text><text class="m" x="612" y="118">reports/eda/</text>
+    <rect class="box" x="594" y="220" width="252" height="120" rx="8"/>
+    <text class="t" x="612" y="256">05 Features</text><text class="s" x="612" y="284">route + 5 API columns</text><text class="o" x="612" y="318">Mohammed Ahmed</text>
+    <rect class="box-off" x="594" y="420" width="252" height="120" rx="8"/>
+    <text class="t" x="612" y="456">Market context</text><text class="s" x="612" y="484">not used by the model</text><text class="m" x="612" y="518">USD, US routes</text>
+    <!-- column 4: model, focal -->
+    <rect class="box-focal" x="891" y="220" width="252" height="120" rx="8"/>
+    <text class="t" x="909" y="256">06 Training</text><text class="s" x="909" y="284">3 models compared</text><text class="m" x="909" y="318">models/model.joblib</text>
+    <!-- column 5: app -->
+    <rect class="box" x="1188" y="220" width="252" height="120" rx="8"/>
+    <text class="t" x="1206" y="256">Streamlit app</text><text class="s" x="1206" y="284">cheap, reasonable, expensive</text><text class="o" x="1206" y="318">Mayar</text>
+    <!-- edges -->
+    <path class="edge" d="M252,80 H295" marker-end="url(#am)"/>
+    <path class="edge" d="M252,280 H295" marker-end="url(#am)"/>
+    <path class="edge" d="M252,480 H295" marker-end="url(#am)"/>
+    <path class="edge" d="M549,80 H592" marker-end="url(#am)"/>
+    <path class="edge" d="M549,100 H572 V262 H592" marker-end="url(#am)"/>
+    <path class="edge" d="M549,280 H592" marker-end="url(#am)"/>
+    <path class="edge-off" d="M549,480 H592" marker-end="url(#ar)"/>
+    <path class="edge-focal" d="M846,280 H889" marker-end="url(#aa)"/>
+    <path class="edge-focal" d="M1143,280 H1186" marker-end="url(#aa)"/>
+  </svg>
+  <footer class="foot"><span class="who">Mazen Tamer</span><span class="task">System overview</span><span class="src">notebooks/01 … 06</span><span class="n">2 / 14</span></footer>
+</section>
+
+<!-- 3 ─ Kaggle cleaning -->
+<section class="slide" aria-label="Slide 3: Kaggle cleaning">
+  <div class="head">
+    <h2>We cleaned the raw files, not the author’s clean copy</h2>
+    <p class="lead"><span class="mono">economy.csv</span> (206,774 rows) and <span class="mono">business.csv</span> (93,487) are scraped text. Flights 11 Feb to 31 Mar 2022, all searched on 10 Feb 2022.</p>
+  </div>
+  <div class="cols cols-73">
+    <table>
+      <thead><tr><th>Raw problem</th><th>Example</th><th>Fix</th></tr></thead>
+      <tbody>
+        <tr><td>Price stored as text</td><td class="mono">"5,953"</td><td>strip the comma, cast to int (INR)</td></tr>
+        <tr><td>Duration stored as text</td><td class="mono">"02h 10m"</td><td>parse to minutes and hours</td></tr>
+        <tr><td>4 corrupt durations</td><td class="mono">"1.03h m"</td><td>dropped: their times give a 2-stop flight in 2h 15m</td></tr>
+        <tr><td>Stops full of tabs and newlines</td><td class="mono">"1-stop\n\t…Via IXU"</td><td>map to 0, 1, 2; layover city kept in <span class="mono">via</span> (7,326 rows)</td></tr>
+        <tr><td>Date instead of lead time</td><td class="mono">11-02-2022</td><td><span class="mono">days_left = date − 2022-02-10</span>, 1 to 49</td></tr>
+        <tr><td>Flight code split in two</td><td class="mono">SG + 8709</td><td>joined to <span class="mono">SG-8709</span></td></tr>
+        <tr><td>2 exact duplicates</td><td>same row twice</td><td>dropped</td></tr>
+        <tr><td>2,922 rows differ only in price</td><td>same flight, same day</td><td>kept: different fare buckets</td></tr>
+      </tbody>
+    </table>
+    <div class="stack">
+      <div class="figures" style="--n:2">
+        <div class="figure"><b>300,255</b><span>clean rows from 300,261</span></div>
+        <div class="figure"><b>6</b><span>rows removed, all explained</span></div>
+      </div>
+      <ul class="list small">
+        <li><strong>Outliers flagged, not deleted.</strong> 17,400 price outliers (IQR within class) and 1,860 duration outliers (IQR within stop count). They are real last-minute and multi-stop fares.</li>
+        <li><strong>Check 1:</strong> departure + duration = arrival on 100% of rows.</li>
+        <li><strong>Check 2:</strong> matches the author’s <span class="mono">Clean_Dataset.csv</span> on every airline. The 102-row gap is StarAir (61) and Trujet (41), which the author dropped and we keep.</li>
+      </ul>
+    </div>
+  </div>
+  <footer class="foot"><span class="who">Mazen Tamer</span><span class="task">Task 1: Kaggle data</span><span class="src">notebooks/01_kaggle_cleaning.ipynb</span><span class="n">3 / 14</span></footer>
+</section>
+
+<!-- 4 ─ EDA -->
+<section class="slide" aria-label="Slide 4: exploratory analysis">
+  <div class="head">
+    <h2>Economy fares triple in the last days, Business barely moves</h2>
+    <p class="lead">Mean price by booking window. Each class on its own scale, both from zero.</p>
+  </div>
+  <div class="cols cols-73">
+    <svg class="dg" viewBox="0 0 820 400" role="img" aria-label="Mean Economy price by days left: 14,216 at 1 to 2 days, 10,990 at 3 to 7, 10,045 at 8 to 14, 6,008 at 15 to 21, 5,260 at 22 to 30, 4,919 at 31 to 49. Business: 61,206, 55,905, 52,693, 52,288, 52,002 and 51,649.">
+      <text class="t" x="0" y="22">Economy, ₹</text>
+      <line class="axis" x1="0" y1="330" x2="390" y2="330"/>
+      <rect class="bar-a" x="8" y="70" width="48" height="260"/><text class="v" x="32" y="60" text-anchor="middle">14,216</text>
+      <rect class="bar" x="72" y="129" width="48" height="201"/><text class="v" x="96" y="119" text-anchor="middle">10,990</text>
+      <rect class="bar" x="136" y="146" width="48" height="184"/><text class="v" x="160" y="136" text-anchor="middle">10,045</text>
+      <rect class="bar" x="200" y="220" width="48" height="110"/><text class="v" x="224" y="210" text-anchor="middle">6,008</text>
+      <rect class="bar" x="264" y="234" width="48" height="96"/><text class="v" x="288" y="224" text-anchor="middle">5,260</text>
+      <rect class="bar" x="328" y="240" width="48" height="90"/><text class="v" x="352" y="230" text-anchor="middle">4,919</text>
+      <g class="lab" text-anchor="middle"><text x="32" y="354">1 to 2</text><text x="96" y="354">3 to 7</text><text x="160" y="354">8 to 14</text><text x="224" y="354">15 to 21</text><text x="288" y="354">22 to 30</text><text x="352" y="354">31 to 49</text></g>
+      <text class="lab" x="0" y="388">days left before departure</text>
+      <text class="t" x="430" y="22">Business, ₹</text>
+      <line class="axis" x1="430" y1="330" x2="820" y2="330"/>
+      <rect class="bar-q" x="438" y="70" width="48" height="260"/><text class="v" x="462" y="60" text-anchor="middle">61,206</text>
+      <rect class="bar-q" x="502" y="93" width="48" height="237"/><text class="v" x="526" y="83" text-anchor="middle">55,905</text>
+      <rect class="bar-q" x="566" y="106" width="48" height="224"/><text class="v" x="590" y="96" text-anchor="middle">52,693</text>
+      <rect class="bar-q" x="630" y="108" width="48" height="222"/><text class="v" x="654" y="98" text-anchor="middle">52,288</text>
+      <rect class="bar-q" x="694" y="109" width="48" height="221"/><text class="v" x="718" y="99" text-anchor="middle">52,002</text>
+      <rect class="bar-q" x="758" y="111" width="48" height="219"/><text class="v" x="782" y="101" text-anchor="middle">51,649</text>
+      <g class="lab" text-anchor="middle"><text x="462" y="354">1 to 2</text><text x="526" y="354">3 to 7</text><text x="590" y="354">8 to 14</text><text x="654" y="354">15 to 21</text><text x="718" y="354">22 to 30</text><text x="782" y="354">31 to 49</text></g>
+    </svg>
+    <ul class="list small">
+      <li><strong>Class dominates.</strong> Mean Economy ₹6,571, Business ₹52,540; only Air India and Vistara sell Business.</li>
+      <li><strong>Lead time.</strong> Correlation with price: −0.56 in Economy, −0.09 in Business.</li>
+      <li><strong>Stops.</strong> Economy ₹4,011, ₹6,812, ₹9,142 for zero, one, two-plus.</li>
+      <li><strong>Weekday.</strong> Friday to Sunday flights cost 11% more in Economy (Tuesday ₹6,208 is cheapest, Saturday ₹7,009 dearest); Business +1.4%.</li>
+      <li><strong>Fixed during review (PR #3).</strong> <span class="mono">date</span> is the flight date, not the search date; adding <span class="mono">days_left</span> to it had shifted every weekday.</li>
+    </ul>
+  </div>
+  <footer class="foot"><span class="who">Mazen Tamer</span><span class="task">Task 1: EDA</span><span class="src">notebooks/04_kaggle_eda.ipynb</span><span class="n">4 / 14</span></footer>
+</section>
+
+<!-- 5 ─ API collection and cleaning -->
+<section class="slide" aria-label="Slide 5: Aviationstack collection and cleaning">
+  <div class="head">
+    <h2>2,506 API records were really 902 flights</h2>
+    <p class="lead">One request per directed route between the six Kaggle airports: DEL, BOM, BLR, CCU, HYD, MAA. 30 routes, 31 of the free plan’s 100 monthly calls.</p>
+  </div>
+  <div class="cols cols-2">
+    <div class="stack">
+      <pre class="code"><span class="k">def</span> fetch_route(session, base_url, key, dep, arr):
+    resp = session.get(
+        f"{base_url}/flights",
+        params={"access_key": key, "dep_iata": dep,
+                "arr_iata": arr, "limit": LIMIT},   <span class="c"># 100</span>
+        timeout=30,
+    )
+    body = resp.json()
+    <span class="k">if</span> "error" <span class="k">in</span> body:
+        <span class="k">raise</span> RuntimeError(...)
+    <span class="k">return</span> body.get("data", [])</pre>
+      <p class="code-cap">src/api/aviationstack_client.py</p>
+      <p class="small"><strong>HTTPS, not HTTP.</strong> The internet provider intercepted plain-HTTP calls and redirected them to its own page; the free plan accepts HTTPS. The key lives in <span class="mono">.env</span>, which git ignores.</p>
+    </div>
+    <ul class="list small">
+      <li><strong>Codeshares merged.</strong> 1,610 records (64%) were partners such as KLM or JAL selling seats on IndiGo or Air India flights. Grouped by operating flight and date: 902 physical flights.</li>
+      <li><strong>Timestamps fixed.</strong> Labelled <span class="mono">+00:00</span> but local India time: only 6.9% of departures fall between 00:00 and 04:59 as labelled, a normal Indian schedule.</li>
+      <li><strong>A wrong airline name.</strong> <span class="mono">BZ</span> is shared by Bluebird Airways and Blue Dart; on Indian domestic routes it is Blue Dart.</li>
+      <li><strong>Cargo flagged.</strong> 48 freighter flights (Blue Dart, Quikjet, Cathay) get <span class="mono">is_passenger_flight = False</span>.</li>
+      <li><strong>What remains.</strong> 571 landed, 179 scheduled, 113 active, 24 cancelled, 15 unknown. Median departure delay 15 minutes.</li>
+    </ul>
+  </div>
+  <footer class="foot"><span class="who">Amr Mohammed</span><span class="task">Task 2: Aviationstack API</span><span class="src">notebooks/02_aviationstack_cleaning.ipynb</span><span class="n">5 / 14</span></footer>
+</section>
+
+<!-- 6 ─ API into the model -->
+<section class="slide" aria-label="Slide 6: API features in the model">
+  <div class="head">
+    <h2>The API has no fares, so it describes each route</h2>
+    <p class="lead">Passenger flights are summarised per route and joined onto every Kaggle row with a left join on <span class="mono">route</span>. All 30 routes match; row count is unchanged.</p>
+  </div>
+  <div class="cols cols-2">
+    <div class="stack">
+      <pre class="code"><span class="k">def</span> route_features_from_api(api_clean):
+    p = api_clean[api_clean["is_passenger_flight"]].copy()
+    p["route"] = p["source_city"] + "-" + p["destination_city"]
+    days = p["flight_date"].nunique()
+    g = p.groupby("route")
+    <span class="k">return</span> pd.DataFrame({
+        "api_flights_per_day":  g.size() / days,
+        "api_airlines":         g["airline"].nunique(),
+        "api_median_delay_min": g["departure_delay_min"].median(),
+        "api_cancel_rate":      g["is_cancelled"].mean(),
+        "api_sched_duration_h": g["duration_hours"].median(),
+    }).reset_index()</pre>
+      <p class="code-cap">src/features/build.py</p>
+    </div>
+    <div class="stack">
+      <div class="figures" style="--n:2">
+        <div class="figure"><b>2,576</b><span>XGBoost RMSE without API columns, ₹</span></div>
+        <div class="figure"><b>2,542</b><span>with them, ₹ (1.3% better)</span></div>
+      </div>
+      <ul class="list small">
+        <li><strong>Honest effect: small.</strong> Each feature has one value per route, so the model mostly gets a little extra route information.</li>
+        <li><strong>Capped counts.</strong> The API returned at most 100 records per route, so <span class="mono">api_flights_per_day</span> undercounts the busiest routes.</li>
+        <li><strong>Different years.</strong> API snapshot 18 to 20 Nov 2026; Kaggle fares Feb to Mar 2022. Vistara has since merged into Air India and GO FIRST stopped flying, which is why the join is on route, not airline.</li>
+        <li>A route the API never saw would get the median of each column.</li>
+      </ul>
+    </div>
+  </div>
+  <footer class="foot"><span class="who">Amr Mohammed</span><span class="task">Task 2: API features</span><span class="src">data/feature_engineering/route_features_api.csv</span><span class="n">6 / 14</span></footer>
+</section>
+
+<!-- 7 ─ Scraping -->
+<section class="slide" aria-label="Slide 7: web scraping">
+  <div class="head">
+    <h2>A polite scraper, and why its data stays out of the model</h2>
+    <p class="lead">The sitemap (<span class="mono">/sitemap/A</span> to <span class="mono">Z</span>) lists 346 destination pages; 285 carry deal cards. 775 cards became 724 deals.</p>
+  </div>
+  <div class="cols cols-2">
+    <div class="stack">
+      <pre class="code"><span class="k">def</span> get_html(self, url):
+    <span class="k">if not</span> self.robots.can_fetch(USER_AGENT, url):
+        <span class="k">return</span> None                  <span class="c"># obey robots.txt</span>
+    wait = DELAY_SECONDS - (time.time() - self._last_call)
+    <span class="k">if</span> wait &gt; 0:
+        time.sleep(wait)             <span class="c"># 1.5 s between requests</span>
+    self._last_call = time.time()
+    resp = self.session.get(url, timeout=TIMEOUT)
+    <span class="k">return</span> resp.text <span class="k">if</span> resp.status_code == 200 <span class="k">else</span> None</pre>
+      <p class="code-cap">src/scraping/iktp_scraper.py (condensed)</p>
+      <p class="small"><strong>robots.txt</strong> disallows only <span class="mono">/flight.ashx</span>, <span class="mono">/wp-Airline-Open.aspx</span> and <span class="mono">/UpdateSearch.ashx</span>, never touched. The User-Agent names the project honestly.</p>
+    </div>
+    <div class="stack">
+      <ul class="list small">
+        <li><strong>Price from the title.</strong> 97 cards show a <span class="mono">$-1</span> placeholder; 21 cards disagree with their title, kept and flagged.</li>
+        <li><strong>Parsed from free text.</strong> Airlines, origin (five regex patterns, brackets after the price first) and country.</li>
+        <li><strong>Deduplicated.</strong> 51 deals were listed on several destination pages.</li>
+      </ul>
+      <div class="figures" style="--n:3">
+        <div class="figure"><b>711</b><span>of 724 marked expired</span></div>
+        <div class="figure"><b>$364</b><span>median price, USD</span></div>
+        <div class="figure"><b>2016</b><span>oldest deal; newest 2026</span></div>
+      </div>
+      <p class="note warn"><strong>Not used to train or to judge prices.</strong> These are US-origin international routes in USD, mostly expired. Comparing them with an INR model of Indian domestic routes would mean converting currency and finding matching routes, which do not exist in this data.</p>
+    </div>
+  </div>
+  <footer class="foot"><span class="who">Mohammed Khaled</span><span class="task">Task 3: web scraping</span><span class="src">notebooks/03_iktp_deals_cleaning.ipynb</span><span class="n">7 / 14</span></footer>
+</section>
+
+<!-- 8 ─ Features and pipeline -->
+<section class="slide" aria-label="Slide 8: features and the model pipeline">
+  <div class="head">
+    <h2>One pipeline from the app’s nine fields to a price</h2>
+    <p class="lead">Encoding lives inside <span class="mono">models/model.joblib</span>, so the app never encodes anything by hand.</p>
+  </div>
+  <svg class="dg" viewBox="0 0 1440 230" role="img" aria-label="Pipeline: nine raw input fields go to FlightFeatures (numeric stops, route, five API columns by left join), then a ColumnTransformer (one-hot on seven categoricals, eight numeric columns passed through), then XGBRegressor with 500 trees, which outputs a price in INR. The three steps are saved together as model.joblib.">
+    <defs><marker id="am2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="head-m"/></marker></defs>
+    <rect class="box-2" x="0" y="40" width="250" height="150" rx="8"/>
+    <text class="t" x="18" y="76">9 input fields</text><text class="s" x="18" y="104">airline, from, to, dep and</text><text class="s" x="18" y="126">arr time, stops, class,</text><text class="s" x="18" y="148">duration, days_left</text>
+    <rect class="box-focal" x="290" y="10" width="1020" height="210" rx="10"/>
+    <text class="m" x="306" y="34">models/model.joblib (one Pipeline)</text>
+    <rect class="box" x="306" y="52" width="300" height="148" rx="8"/>
+    <text class="t" x="324" y="86">FlightFeatures</text><text class="s" x="324" y="114">stops → 0, 1, 2</text><text class="s" x="324" y="136">route = from-to</text><text class="s" x="324" y="158">5 API columns, left join</text>
+    <rect class="box" x="646" y="52" width="300" height="148" rx="8"/>
+    <text class="t" x="664" y="86">ColumnTransformer</text><text class="s" x="664" y="114">one-hot: 7 categoricals,</text><text class="s" x="664" y="136">unknown values ignored</text><text class="s" x="664" y="158">8 numerics passed through</text>
+    <rect class="box" x="986" y="52" width="308" height="148" rx="8"/>
+    <text class="t" x="1004" y="86">XGBRegressor</text><text class="s" x="1004" y="114">500 trees, depth 8</text><text class="s" x="1004" y="136">learning rate 0.1</text><text class="s" x="1004" y="158">subsample 0.8, colsample 0.8</text>
+    <rect class="box-2" x="1350" y="85" width="90" height="60" rx="8"/><text class="t" x="1395" y="122" text-anchor="middle">₹</text>
+    <path class="edge" d="M250,115 H304" marker-end="url(#am2)"/>
+    <path class="edge" d="M606,126 H644" marker-end="url(#am2)"/>
+    <path class="edge" d="M946,126 H984" marker-end="url(#am2)"/>
+    <path class="edge" d="M1310,115 H1348" marker-end="url(#am2)"/>
+  </svg>
+  <div class="cols cols-2">
+    <ul class="list small">
+      <li><strong>The earlier 24-column table is rebuilt from code</strong> and matches the uploaded CSV exactly; its category codes are now in <span class="mono">encodings.json</span>.</li>
+      <li><strong>Left out on purpose:</strong> date columns (fixed by <span class="mono">days_left</span>, since every search was on one day), exact clock times and layovers (the app does not collect them), and the flight code (1,569 values).</li>
+    </ul>
+    <ul class="list small">
+      <li><strong>Leakage removed.</strong> <span class="mono">is_price_outlier</span> is computed from the price, so it is dropped from every model.</li>
+      <li><strong>Encoders fit on training rows only.</strong> The whole pipeline is fitted on the 80% split, then scored once on the 20%.</li>
+    </ul>
+  </div>
+  <footer class="foot"><span class="who">Mohammed Ahmed</span><span class="task">Task 4: feature engineering</span><span class="src">notebooks/05_feature_engineering.ipynb</span><span class="n">8 / 14</span></footer>
+</section>
+
+<!-- 9 ─ Models -->
+<section class="slide" aria-label="Slide 9: model comparison">
+  <div class="head">
+    <h2>XGBoost: lowest RMSE, and small enough to ship</h2>
+    <p class="lead">Same nine inputs, same 80/20 random split (<span class="mono">random_state=42</span>): 240,204 training and 60,051 test flights.</p>
+  </div>
+  <div class="cols cols-2">
+    <div class="stack">
+      <table>
+        <thead><tr><th>Model</th><th class="num">MAE ₹</th><th class="num">RMSE ₹</th><th class="num">R²</th><th class="num">Size</th><th class="num">Fit</th></tr></thead>
+        <tbody>
+          <tr><td>Linear Regression, one-hot</td><td class="num">4,498</td><td class="num">6,714</td><td class="num">0.912</td><td class="num">&lt;1 MB</td><td class="num">4 s</td></tr>
+          <tr><td>Random Forest, 200 trees</td><td class="num">1,066</td><td class="num">2,714</td><td class="num">0.986</td><td class="num">367 MB</td><td class="num">80 s</td></tr>
+          <tr class="is-picked"><td>XGBoost, 500 trees</td><td class="num">1,347</td><td class="num">2,542</td><td class="num">0.987</td><td class="num">2.6 MB</td><td class="num">13 s</td></tr>
+        </tbody>
+      </table>
+      <ul class="list small">
+        <li><strong>Why RMSE decides.</strong> It punishes the large misses that flip a verdict. Random Forest wins MAE but is 367 MB, over GitHub’s 100 MB file limit.</li>
+        <li><strong>Error by class (XGBoost):</strong> MAE ₹839 Economy, ₹2,484 Business.</li>
+      </ul>
+    </div>
+    <div class="stack">
+      <svg class="dg" viewBox="0 0 640 250" role="img" aria-label="Test error in rupees. Linear Regression MAE 4,498 RMSE 6,714. Random Forest MAE 1,066 RMSE 2,714. XGBoost MAE 1,347 RMSE 2,542.">
+        <text class="lab" x="0" y="16">Test error, ₹ (lower is better). Bar pairs: MAE, then RMSE.</text>
+        <text class="s" x="0" y="58">Linear</text>
+        <rect class="bar-q" x="110" y="40" width="322" height="16"/><text class="v" x="440" y="54">4,498</text>
+        <rect class="bar" x="110" y="60" width="480" height="16"/><text class="v" x="598" y="74">6,714</text>
+        <text class="s" x="0" y="138">Forest</text>
+        <rect class="bar-q" x="110" y="120" width="76" height="16"/><text class="v" x="194" y="134">1,066</text>
+        <rect class="bar" x="110" y="140" width="194" height="16"/><text class="v" x="312" y="154">2,714</text>
+        <text class="s" x="0" y="218">XGBoost</text>
+        <rect class="bar-q" x="110" y="200" width="96" height="16"/><text class="v" x="214" y="214">1,347</text>
+        <rect class="bar-a" x="110" y="220" width="182" height="16"/><text class="v" x="300" y="234">2,542</text>
+      </svg>
+      <p class="note">With the richer 24-column table (exact clock times, layovers) XGBoost reaches RMSE ₹2,084, Random Forest ₹2,208, Linear ₹7,023. The app collects only nine fields, so the shipped model uses only those.</p>
+      <p class="small"><strong>Caveat:</strong> a random split lets the same flight on nearby days sit in both sets, so these scores are optimistic. A split by date would be stricter.</p>
+    </div>
+  </div>
+  <footer class="foot"><span class="who">Mohammed Ahmed</span><span class="task">Task 4: models</span><span class="src">notebooks/06_model_training.ipynb</span><span class="n">9 / 14</span></footer>
+</section>
+
+<!-- 10 ─ Verdict -->
+<section class="slide" aria-label="Slide 10: the verdict rule">
+  <div class="head">
+    <h2>Regression plus a threshold rule, not a classifier</h2>
+    <p class="lead">The model predicts a price; the verdict compares the user’s price with it. Nothing about cheap or expensive is learned.</p>
+  </div>
+  <div class="cols cols-2">
+    <div class="stack">
+      <pre class="code"><span class="k">def</span> evaluate_price(current_price, predicted_price, threshold=10):
+    difference_pct = ((current_price - predicted_price)
+                      / predicted_price) * 100
+    <span class="k">if</span> difference_pct &lt; -threshold:
+        label = "CHEAP"
+    <span class="k">elif</span> difference_pct &lt;= threshold:
+        label = "REASONABLE"
+    <span class="k">else</span>:
+        label = "EXPENSIVE"</pre>
+      <p class="code-cap">app/app.py (condensed; non-positive prices raise ValueError)</p>
+    </div>
+    <div class="stack">
+      <div class="figures" style="--n:2">
+        <div class="figure"><b>64.7%</b><span>of real test prices fall within ±10% of the prediction</span></div>
+        <div class="figure"><b>85.3%</b><span>fall within ±20%</span></div>
+      </div>
+      <ul class="list small">
+        <li><strong>What that means.</strong> With the default ±10%, about a third of ordinary fares would be called cheap or expensive.</li>
+        <li><strong>Recommendation:</strong> default the band to ±15 to 20%. The sidebar slider already lets a user set 5 to 25%.</li>
+        <li><strong>Currency rule.</strong> The current price must be in INR, the same unit as the target.</li>
+      </ul>
+    </div>
+  </div>
+  <footer class="foot"><span class="who">Mayar</span><span class="task">Task 5: decision logic</span><span class="src">models/model_metrics.json</span><span class="n">10 / 14</span></footer>
+</section>
+
+<!-- 11 ─ App -->
+<section class="slide" aria-label="Slide 11: the Streamlit app">
+  <div class="head">
+    <h2>The app: nine inputs and a price, then a verdict</h2>
+  </div>
+  <div class="cols cols-37">
+    <div class="stack">
+      <ul class="list small">
+        <li><strong>Loads</strong> <span class="mono">models/model.joblib</span> with joblib; the repo root goes on <span class="mono">sys.path</span> because the pipeline imports <span class="mono">src/features/build.py</span>.</li>
+        <li><strong>Dropdowns</strong> come from <span class="mono">models/model_features.json</span>, so it only sends categories the model has seen.</li>
+        <li><strong>Warns</strong> on Business with an airline that never sold it, and on <span class="mono">days_left</span> above 49, which it clips to 49.</li>
+        <li><strong>Refuses</strong> the same source and destination, and shows a clear message if the model file is missing.</li>
+      </ul>
+      <table>
+        <thead><tr><th>Vistara, Delhi to Mumbai, ₹5,000</th><th class="num">Predicted</th><th>Verdict</th></tr></thead>
+        <tbody>
+          <tr><td>1 day before departure</td><td class="num">₹8,534</td><td>cheap</td></tr>
+          <tr><td>40 days before departure</td><td class="num">₹3,661</td><td>expensive</td></tr>
+        </tbody>
+      </table>
+      <p class="small muted">Other fields at their defaults. Run in the test harness with five scenarios plus a missing-model case; no exceptions.</p>
+    </div>
+    <figure class="shot" style="margin:0"><img src="./assets/app-result.jpg" alt="The Streamlit app showing a predicted price of ₹6,787, a current price of ₹4,200, a difference of minus 38.1 percent and the verdict CHEAP." width="800" height="692"></figure>
+  </div>
+  <footer class="foot"><span class="who">Mayar</span><span class="task">Task 5: Streamlit app</span><span class="src">app/app.py</span><span class="n">11 / 14</span></footer>
+</section>
+
+<!-- 12 ─ Run it -->
+<section class="slide" aria-label="Slide 12: run and reproduce">
+  <div class="head">
+    <h2>Run it, or rebuild every number</h2>
+    <p class="lead">Everything is in the repo except the raw Kaggle files (a script fetches them) and your API key.</p>
+  </div>
+  <div class="cols cols-73">
+    <div class="stack">
+      <h3>Run the app</h3>
+      <pre class="code">git clone https://github.com/tenkagoken/flight-price-intelligence-team.git
+cd flight-price-intelligence-team
+python -m venv .venv
+.venv\Scripts\python -m pip install -r app\requirements.txt
+.venv\Scripts\python -m streamlit run app\app.py</pre>
+      <h3>Rebuild from scratch</h3>
+      <pre class="code">.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -m src.data.download_kaggle
+<span class="c"># then run notebooks/01 … 06 in order</span></pre>
+    </div>
+    <table>
+      <thead><tr><th>Path</th><th>What it holds</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">notebooks/01 to 06</td><td>cleaning, EDA, features, training; every step with its output</td></tr>
+        <tr><td class="mono">src/features/build.py</td><td>feature code shared by notebooks, pipeline and app</td></tr>
+        <tr><td class="mono">models/</td><td>model.joblib, model_features.json, model_metrics.json</td></tr>
+        <tr><td class="mono">data/clean, external</td><td>cleaned Kaggle, API and scraped data</td></tr>
+        <tr><td class="mono">reports/</td><td>cleaning logs and every chart</td></tr>
+        <tr><td class="mono">docs/FINAL_REPORT.md</td><td>the written report</td></tr>
+        <tr><td>Built with</td><td>Python 3.13, scikit-learn 1.9.1, XGBoost 3.4.1, Streamlit 1.68. Older scikit-learn may not load the model.</td></tr>
+        <tr><td>Secrets</td><td>the API key lives in <span class="mono">.env</span> only; <span class="mono">.env.example</span> is a template</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <footer class="foot"><span class="who">Mayar</span><span class="task">Task 5: delivery</span><span class="src">README.md</span><span class="n">12 / 14</span></footer>
+</section>
+
+<!-- 13 ─ Limits -->
+<section class="slide" aria-label="Slide 13: limitations and next steps">
+  <div class="head">
+    <h2>What the model can and cannot tell you</h2>
+  </div>
+  <div class="cols cols-2">
+    <div class="stack">
+      <h3>Limitations</h3>
+      <ul class="list small">
+        <li><strong>Old, narrow data.</strong> India, Feb to Mar 2022, six cities, booked 1 to 49 days ahead. Today’s fares and airlines differ.</li>
+        <li><strong>Optimistic scores.</strong> Random split; the same flight on nearby days can be in train and test.</li>
+        <li><strong>Nine inputs only.</strong> Exact times and layovers would cut RMSE from ₹2,542 toward ₹2,084, but the app would have to ask for them.</li>
+        <li><strong>Thin API signal.</strong> Capped at 100 records per route, four years newer than the fares.</li>
+        <li><strong>Deals unused.</strong> USD, US routes, mostly expired.</li>
+      </ul>
+    </div>
+    <div class="stack">
+      <h3>Next steps</h3>
+      <ul class="list small">
+        <li><strong>Time-based split</strong> to measure honest future-fare error.</li>
+        <li><strong>Widen the verdict band</strong> to ±15 to 20%, or set it from the model’s own error per class.</li>
+        <li><strong>Collect exact departure time</strong> in the app and retrain on the 24-column features.</li>
+        <li><strong>Current fares</strong> for Indian routes in INR, if a source can be found, to make the verdict live.</li>
+        <li><strong>Experiment tracking</strong> (MLflow) and a hosted demo, if the course requires them.</li>
+      </ul>
+    </div>
+  </div>
+  <footer class="foot"><span class="who">Mayar</span><span class="task">Task 5: wrap-up</span><span class="src">docs/FINAL_REPORT.md</span><span class="n">13 / 14</span></footer>
+</section>
+
+<!-- 14 ─ Questions -->
+<section class="slide title-slide" aria-label="Slide 14: questions">
+  <div class="head">
+    <h1>Questions</h1>
+    <p class="lead">Ask about any step: the notebook that made each number is named at the bottom of its slide, and every presenter can open it live.</p>
+  </div>
+  <div class="team">
+    <div><b>Mazen Tamer</b><span>cleaning, EDA</span></div>
+    <div><b>Amr Mohammed</b><span>API</span></div>
+    <div><b>Mohammed Khaled</b><span>scraping</span></div>
+    <div><b>Mohammed Ahmed</b><span>features, models</span></div>
+    <div><b>Mayar</b><span>verdict, app</span></div>
+  </div>
+  <footer class="foot"><span class="who">Mayar</span><span class="task">Close</span><span class="src">github.com/tenkagoken/flight-price-intelligence-team</span><span class="n">14 / 14</span></footer>
+</section>
+
+</main>
+
+<nav class="nav" aria-label="Slide navigation">
+  <button class="key" type="button" id="prev" aria-label="Previous slide">Prev</button>
+  <button class="key" type="button" id="next" aria-label="Next slide">Next</button>
+</nav>
+
+<script>
+(() => {
+  const slides = [...document.querySelectorAll('.slide')];
+  const prev = document.getElementById('prev'), next = document.getElementById('next');
+  let i = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1), 10) || 1) - 1));
+  const fit = () => {
+    const s = Math.min(innerWidth / 1600, innerHeight / 900);
+    document.documentElement.style.setProperty('--scale', s);
+  };
+  const show = (n) => {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((el, k) => { el.classList.toggle('is-current', k === i); el.setAttribute('aria-hidden', k === i ? 'false' : 'true'); });
+    prev.disabled = i === 0; next.disabled = i === slides.length - 1;
+    history.replaceState(null, '', '#' + (i + 1));
+  };
+  addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); show(i + 1); }
+    else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); show(i - 1); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+  });
+  prev.addEventListener('click', () => show(i - 1));
+  next.addEventListener('click', () => show(i + 1));
+  addEventListener('resize', fit);
+  fit(); show(i);
+})();
+</script>
+</body>
+</html>

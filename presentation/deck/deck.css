@@ -1,0 +1,159 @@
+/* Hallmark · shape: slide deck (Index-First, one idea per slide) · genre: modern-minimal · theme: Cobalt (deal 2/3, seed technical-project-presentation-engineers-e0e7·602b8344·2026-12-03·r0) · job: attend · draw: manual (a deck has no page draw)
+ * hero: Settled title slide · nav: keyboard + slide counter · footer: presenter strip on every slide · imagery: the product (app screenshot), diagrams · signature: one system map that every later slide points back into
+ * axes: light/grotesk-sans/cool · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H3 E4 S4 R4 V4 · weakest: H (a title slide is a quiet hero), kept quiet on purpose so the system map on slide 2 carries the signature */
+/* waive: 58 (screen word budget) · reason: an engineering review deck where the brief asks that the audience be left with no questions; density is the brief, held in tables and code, not prose */
+/* waive: 44b (hero fold) · reason: fixed 16:9 slide canvas, there is no scroll fold */
+@import url("./fonts.css");
+@import url("./tokens.css");
+@import url("./base.css");
+
+:root {
+  --deck-w: 1600px;
+  --deck-h: 900px;
+  --deck-pad-x: 80px;
+  --deck-pad-top: 64px;
+  --deck-foot-h: 56px;
+  --deck-title: 46px;
+  --deck-lead: 24px;
+  --deck-body: 20px;
+  --deck-small: 17px;
+  --deck-code: 16px;
+  --deck-figure: 64px;
+  --color-good: oklch(52% 0.13 150);
+  --color-warn: oklch(55% 0.15 60);
+  --color-bad: oklch(53% 0.19 27);
+}
+
+/* ------- canvas and navigation ------- */
+html, body { background: var(--color-paper-3); }
+.deck { display: grid; gap: var(--space-xl); justify-content: center; padding: var(--space-xl) 0; }
+.slide {
+  position: relative;
+  width: var(--deck-w);
+  height: var(--deck-h);
+  overflow: hidden;
+  background: var(--color-paper);
+  border: var(--rule-hair) solid var(--color-rule);
+  padding: var(--deck-pad-top) var(--deck-pad-x) calc(var(--deck-foot-h) + 28px);
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  font-size: var(--deck-body);
+  line-height: 1.45;
+}
+.js .deck { display: block; padding: 0; }
+.js body { overflow: hidden; height: 100vh; }
+.js .slide { position: absolute; top: 50%; left: 50%; transform-origin: center center; transform: translate(-50%, -50%) scale(var(--scale, 1)); visibility: hidden; opacity: 0; transition: opacity var(--dur-short) var(--ease-out), visibility var(--dur-short); border: 0; }
+.js .slide.is-current { visibility: visible; opacity: 1; }
+
+.slide h1 { font-size: 84px; max-width: 16ch; line-height: 1; }
+.slide h2 { font-size: var(--deck-title); max-width: 34ch; line-height: 1.08; }
+.slide h3 { font-size: 24px; line-height: 1.2; }
+.slide .lead { font-size: var(--deck-lead); max-width: 62ch; color: var(--color-ink-2); }
+.slide p, .slide li { max-width: 70ch; }
+.small { font-size: var(--deck-small); color: var(--color-ink-2); }
+.muted { color: var(--color-muted); }
+code, .mono { font-family: var(--font-outlier); font-size: 0.86em; }
+strong { font-weight: 500; color: var(--color-ink); }
+
+/* presenter strip: the person is the first thing in the strip, the slide number the last */
+.foot {
+  position: absolute; left: var(--deck-pad-x); right: var(--deck-pad-x); bottom: 0; height: var(--deck-foot-h);
+  border-top: var(--rule-hair) solid var(--color-rule);
+  display: flex; align-items: center; gap: var(--space-lg); font-size: var(--deck-small); color: var(--color-muted);
+}
+.foot .who { font-family: var(--font-display); font-weight: 600; color: var(--color-ink); font-size: 19px; }
+.foot .task { color: var(--color-ink-2); }
+.foot .src { margin-left: auto; font-family: var(--font-outlier); font-size: 15px; }
+.foot .n { font-variant-numeric: tabular-nums; min-width: 4ch; text-align: right; }
+
+/* ------- layout helpers ------- */
+.cols { display: grid; gap: 48px; min-height: 0; flex: 1; }
+.cols-2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.cols-37 { grid-template-columns: minmax(0, 3fr) minmax(0, 4fr); }
+.cols-73 { grid-template-columns: minmax(0, 4fr) minmax(0, 3fr); }
+.stack { display: flex; flex-direction: column; gap: var(--space-md); min-width: 0; }
+.head { display: flex; flex-direction: column; gap: var(--space-sm); }
+
+/* lists: no bullets, a hairline before each item */
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.list li { padding: var(--space-xs) 0; border-top: var(--rule-hair) solid var(--color-rule); }
+.list li:last-child { border-bottom: var(--rule-hair) solid var(--color-rule); }
+
+/* tables: ruled full width, numbers tabular and right-aligned */
+table { width: 100%; border-collapse: collapse; font-size: var(--deck-small); }
+th { text-align: left; font-family: var(--font-display); font-weight: 500; color: var(--color-muted); font-size: 16px; padding: var(--space-xs) var(--space-sm) var(--space-xs) 0; border-bottom: var(--rule-hair) solid var(--color-rule-2); }
+td { padding: var(--space-xs) var(--space-sm) var(--space-xs) 0; border-bottom: var(--rule-hair) solid var(--color-rule); vertical-align: top; color: var(--color-ink); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr.is-picked td { background: var(--color-accent-wash); }
+tr.is-picked td:first-child { padding-left: var(--space-sm); }
+
+/* figures: a number and what it counts */
+.figures { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); border-top: var(--rule-hair) solid var(--color-rule-2); }
+.figure { padding: var(--space-md) var(--space-md) 0 0; display: flex; flex-direction: column; gap: var(--space-2xs); }
+.figure b { font-family: var(--font-display); font-weight: 600; font-size: 44px; line-height: 1; letter-spacing: var(--tracking-display); font-variant-numeric: tabular-nums; color: var(--color-ink); }
+.figure span { font-size: 16px; color: var(--color-ink-2); }
+
+/* code on graphite, the theme's dark material */
+.code {
+  background: var(--color-graphite); color: var(--color-graphite-ink);
+  border-radius: var(--radius-card); padding: var(--space-md) var(--space-lg); margin: 0;
+  font-family: var(--font-outlier); font-size: var(--deck-code); line-height: 1.5; white-space: pre; overflow: hidden;
+}
+@supports (corner-shape: bevel) { .code { border-radius: var(--cut-l) 4px var(--cut-l) 4px; corner-shape: bevel round bevel round; } }
+.code .c { color: var(--color-graphite-muted); }
+.code .k { color: var(--color-accent-2); }
+.code-cap { font-size: 16px; color: var(--color-muted); font-family: var(--font-outlier); }
+
+/* a note set apart by a wash, never a side bar */
+.note { background: var(--color-accent-wash); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); padding: var(--space-sm) var(--space-md); font-size: var(--deck-small); color: var(--color-ink); }
+.note.warn { background: var(--color-paper-2); }
+
+/* diagrams take their colours from the tokens */
+.dg { width: 100%; height: auto; overflow: visible; }
+.dg .box { fill: var(--color-paper); stroke: var(--color-rule-2); stroke-width: 1.5; }
+.dg .box-2 { fill: var(--color-paper-2); stroke: var(--color-rule-2); stroke-width: 1.5; }
+.dg .box-focal { fill: var(--color-accent-wash); stroke: var(--color-accent); stroke-width: 2; }
+.dg .box-off { fill: var(--color-paper); stroke: var(--color-rule-2); stroke-width: 1.5; stroke-dasharray: 6 5; }
+.dg .t { font-family: var(--font-display); font-weight: 600; font-size: 21px; fill: var(--color-ink); letter-spacing: -0.01em; }
+.dg .s { font-family: var(--font-body); font-size: 16px; fill: var(--color-ink-2); }
+.dg .m { font-family: var(--font-outlier); font-size: 14px; fill: var(--color-muted); }
+.dg .o { font-family: var(--font-display); font-weight: 500; font-size: 15px; fill: var(--color-accent); }
+.dg .edge { fill: none; stroke: var(--color-muted); stroke-width: 1.5; }
+.dg .edge-focal { fill: none; stroke: var(--color-accent); stroke-width: 2; }
+.dg .edge-off { fill: none; stroke: var(--color-rule-2); stroke-width: 1.5; stroke-dasharray: 6 5; }
+.dg .head-m { fill: var(--color-muted); } .dg .head-a { fill: var(--color-accent); } .dg .head-r { fill: var(--color-rule-2); }
+.dg .bar { fill: var(--color-glyph-3); } .dg .bar-a { fill: var(--color-accent); } .dg .bar-q { fill: var(--color-glyph-2); }
+.dg .axis { stroke: var(--color-rule-2); stroke-width: 1; }
+.dg .v { font-family: var(--font-display); font-weight: 600; font-size: 17px; fill: var(--color-ink); font-variant-numeric: tabular-nums; }
+.dg .lab { font-family: var(--font-body); font-size: 15px; fill: var(--color-ink-2); }
+
+/* title slide */
+.title-slide { justify-content: space-between; }
+.team { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: var(--rule-hair) solid var(--color-rule-2); }
+.team div { padding: var(--space-md) var(--space-md) 0 0; display: flex; flex-direction: column; gap: var(--space-2xs); }
+.team b { font-family: var(--font-display); font-weight: 600; font-size: 22px; }
+.team span { font-size: 16px; color: var(--color-ink-2); }
+
+.shot { border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-card); overflow: hidden; background: var(--color-graphite); }
+.shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+
+/* the slide counter for keyboard users and the navigation keys */
+.nav { position: fixed; right: var(--space-md); top: var(--space-md); display: none; gap: var(--space-xs); z-index: 2; }
+.js .nav { display: flex; }
+.key { border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-input); min-width: 44px; min-height: 40px; padding: 0 var(--space-sm); background: var(--color-key-face); color: var(--color-ink); font: 500 var(--text-sm)/1 var(--font-display); box-shadow: var(--shadow-key); cursor: pointer; transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out); }
+.key:hover { transform: translateY(-1px); }
+.key:active { transform: translateY(3px); box-shadow: var(--shadow-key-press); }
+.key:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.key:disabled { background: var(--color-paper-3); color: var(--color-muted); box-shadow: none; cursor: not-allowed; transform: none; }
+
+/* print: one slide per page */
+@page { size: 1600px 900px; margin: 0; }
+@media print {
+  html, body { background: var(--color-paper); overflow: visible; height: auto; }
+  .js body { overflow: visible; height: auto; }
+  .deck, .js .deck { display: block; padding: 0; }
+  .slide, .js .slide { position: relative; top: auto; left: auto; transform: none; visibility: visible; opacity: 1; border: 0; break-after: page; }
+  .nav { display: none !important; }
+}

@@ -5,6 +5,7 @@ Predict flight ticket prices and tell travelers whether a current price is **che
 - **ML task:** Regression
 - **Target:** `price`
 - **Features:** airline, source city, destination city, departure time, arrival time, duration, stops, class, days left
+- **Presentation:** https://tenkagoken.github.io/flight-price-intelligence-presentation/ (source in `presentation/deck/`, PDF copy included)
 
 ## Data sources
 
@@ -35,7 +36,7 @@ flight-price-intelligence/
 │   └── features/             # Feature code shared by notebooks, model pipeline and app
 ├── models/                   # model.joblib (final pipeline) + its features and metrics
 ├── app/                      # Streamlit app (cheap / reasonable / expensive)
-├── presentation/             # Final_Presentation.pptx (+ the original template)
+├── presentation/             # Final_Presentation.pptx, template, and deck/ (HTML slides, also published on GitHub Pages)
 ├── docs/FINAL_REPORT.md      # Project report
 ├── reports/                  # Cleaning logs and charts
 ├── .env.example              # Template for API keys
