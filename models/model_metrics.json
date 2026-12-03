@@ -1,5 +1,5 @@
 {
-  "model": "XGBoost",
+  "model": "XGBoost (tuned)",
   "split": "80/20 random, random_state=42",
   "n_train": 240204,
   "n_test": 60051,
@@ -8,34 +8,145 @@
     "RMSE": 2542.485004872202,
     "R2": 0.9873181581497192
   },
+  "train_metrics": {
+    "MAE": 1203.3831787109375,
+    "RMSE": 2217.404563898974,
+    "R2": 0.9904794096946716
+  },
   "all_models": [
     {
-      "model": "Linear Regression (one-hot)",
-      "MAE": 4497.6657,
-      "RMSE": 6714.3121,
-      "R2": 0.9116,
-      "train_seconds": 3.7617,
-      "model_size_MB": 0.0047
+      "model": "Linear Regression",
+      "train_MAE": 4526.6168,
+      "train_RMSE": 6787.9793,
+      "train_R2": 0.9108,
+      "test_MAE": 4497.6657,
+      "test_RMSE": 6714.3121,
+      "test_R2": 0.9116,
+      "train_seconds": 1.8426,
+      "overfit_gap_RMSE": -73.6672,
+      "model_size_MB": 0.0043
     },
     {
-      "model": "Random Forest",
-      "MAE": 1065.5811,
-      "RMSE": 2714.2368,
-      "R2": 0.9855,
-      "train_seconds": 80.4442,
-      "model_size_MB": 366.8383
+      "model": "Random Forest (default)",
+      "train_MAE": 418.4277,
+      "train_RMSE": 1127.1679,
+      "train_R2": 0.9975,
+      "test_MAE": 1065.5811,
+      "test_RMSE": 2714.2368,
+      "test_R2": 0.9855,
+      "train_seconds": 58.2558,
+      "overfit_gap_RMSE": 1587.0688,
+      "model_size_MB": 366.8354
     },
     {
-      "model": "XGBoost",
-      "MAE": 1347.076,
-      "RMSE": 2542.485,
-      "R2": 0.9873,
-      "train_seconds": 13.1204,
-      "model_size_MB": 2.6451
+      "model": "XGBoost (default)",
+      "train_MAE": 1842.3015,
+      "train_RMSE": 3253.1323,
+      "train_R2": 0.9795,
+      "test_MAE": 1874.1227,
+      "test_RMSE": 3302.8884,
+      "test_R2": 0.9786,
+      "train_seconds": 2.7388,
+      "overfit_gap_RMSE": 49.7561,
+      "model_size_MB": 0.1538
+    },
+    {
+      "model": "Ridge (tuned)",
+      "train_MAE": 4526.6167,
+      "train_RMSE": 6787.9793,
+      "train_R2": 0.9108,
+      "test_MAE": 4497.6655,
+      "test_RMSE": 6714.312,
+      "test_R2": 0.9116,
+      "train_seconds": 1.6264,
+      "overfit_gap_RMSE": -73.6673,
+      "model_size_MB": 0.0037
+    },
+    {
+      "model": "Random Forest (tuned)",
+      "train_MAE": 671.5899,
+      "train_RMSE": 1684.014,
+      "train_R2": 0.9945,
+      "test_MAE": 1082.7881,
+      "test_RMSE": 2620.6945,
+      "test_R2": 0.9865,
+      "train_seconds": 96.0551,
+      "overfit_gap_RMSE": 936.6804,
+      "model_size_MB": 402.3418
+    },
+    {
+      "model": "XGBoost (tuned)",
+      "train_MAE": 1203.3832,
+      "train_RMSE": 2217.4046,
+      "train_R2": 0.9905,
+      "test_MAE": 1347.076,
+      "test_RMSE": 2542.485,
+      "test_R2": 0.9873,
+      "train_seconds": 9.9723,
+      "overfit_gap_RMSE": 325.0804,
+      "model_size_MB": 2.6447
     }
   ],
+  "tuning": {
+    "Ridge": {
+      "method": "GridSearchCV",
+      "rows": 240204,
+      "candidates": 5,
+      "folds": 3,
+      "best_params": {
+        "alpha": 0.01
+      },
+      "cv_RMSE": 6789.36400256837
+    },
+    "Random Forest": {
+      "method": "RandomizedSearchCV",
+      "rows": 60000,
+      "candidates": 12,
+      "folds": 3,
+      "best_params": {
+        "n_estimators": 300,
+        "min_samples_leaf": 2,
+        "max_features": 1.0,
+        "max_depth": 30
+      },
+      "cv_RMSE": 3312.518730132438
+    },
+    "XGBoost": {
+      "method": "RandomizedSearchCV",
+      "rows": 60000,
+      "candidates": 12,
+      "folds": 3,
+      "best_params": {
+        "subsample": 0.8,
+        "n_estimators": 500,
+        "min_child_weight": 1,
+        "max_depth": 8,
+        "learning_rate": 0.1,
+        "colsample_bytree": 0.8
+      },
+      "cv_RMSE": 3213.4348958333335
+    }
+  },
+  "api_feature_effect": {
+    "with_api_RMSE": 2542.485004872202,
+    "without_api_RMSE": 2575.842774705009,
+    "with_api_MAE": 1347.0760498046875,
+    "without_api_MAE": 1374.501220703125
+  },
+  "feature_importance_RMSE_increase": {
+    "class": 27084.3,
+    "duration": 5221.3,
+    "source_city": 2838.0,
+    "destination_city": 2801.2,
+    "airline": 2629.6,
+    "days_left": 2020.6,
+    "arrival_time": 774.1,
+    "departure_time": 755.6,
+    "stops": 552.1
+  },
   "prediction_error_on_test": {
     "within_10pct": 0.6470666600056618,
+    "within_15pct": 0.7755740953522839,
     "within_20pct": 0.8534245890992657
   },
   "by_class_MAE": {
