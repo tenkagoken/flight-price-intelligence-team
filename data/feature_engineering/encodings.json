@@ -1,0 +1,48 @@
+{
+  "airline": {
+    "Air India": 0,
+    "Vistara": 1,
+    "AirAsia": 2,
+    "GO FIRST": 3,
+    "Indigo": 4,
+    "SpiceJet": 5,
+    "StarAir": 6,
+    "Trujet": 7
+  },
+  "source_city": {
+    "Delhi": 0,
+    "Mumbai": 1,
+    "Bangalore": 2,
+    "Kolkata": 3,
+    "Hyderabad": 4,
+    "Chennai": 5
+  },
+  "destination_city": {
+    "Delhi": 0,
+    "Mumbai": 1,
+    "Bangalore": 2,
+    "Kolkata": 3,
+    "Hyderabad": 4,
+    "Chennai": 5
+  },
+  "departure_time": {
+    "Early_Morning": 0,
+    "Morning": 1,
+    "Afternoon": 2,
+    "Evening": 3,
+    "Night": 4,
+    "Late_Night": 5
+  },
+  "arrival_time": {
+    "Early_Morning": 0,
+    "Morning": 1,
+    "Afternoon": 2,
+    "Evening": 3,
+    "Night": 4,
+    "Late_Night": 5
+  },
+  "class": {
+    "Economy": 0,
+    "Business": 1
+  }
+}

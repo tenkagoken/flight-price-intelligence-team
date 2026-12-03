@@ -1,0 +1,76 @@
+{
+  "feature_columns": [
+    "airline",
+    "source_city",
+    "destination_city",
+    "departure_time",
+    "arrival_time",
+    "stops",
+    "class",
+    "duration",
+    "days_left"
+  ],
+  "categories": {
+    "airline": [
+      "Air India",
+      "AirAsia",
+      "GO FIRST",
+      "Indigo",
+      "SpiceJet",
+      "StarAir",
+      "Trujet",
+      "Vistara"
+    ],
+    "source_city": [
+      "Bangalore",
+      "Chennai",
+      "Delhi",
+      "Hyderabad",
+      "Kolkata",
+      "Mumbai"
+    ],
+    "destination_city": [
+      "Bangalore",
+      "Chennai",
+      "Delhi",
+      "Hyderabad",
+      "Kolkata",
+      "Mumbai"
+    ],
+    "departure_time": [
+      "Afternoon",
+      "Early_Morning",
+      "Evening",
+      "Late_Night",
+      "Morning",
+      "Night"
+    ],
+    "arrival_time": [
+      "Afternoon",
+      "Early_Morning",
+      "Evening",
+      "Late_Night",
+      "Morning",
+      "Night"
+    ],
+    "stops": [
+      "one",
+      "two_or_more",
+      "zero"
+    ],
+    "class": [
+      "Business",
+      "Economy"
+    ]
+  },
+  "duration_hours_range": [
+    0.83,
+    49.83
+  ],
+  "days_left_range": [
+    1,
+    49
+  ],
+  "currency": "INR",
+  "trained_on": "Kaggle flights Feb-Mar 2022 (data/clean/flights_clean.csv)"
+}

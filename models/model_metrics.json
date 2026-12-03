@@ -1,0 +1,45 @@
+{
+  "model": "XGBoost",
+  "split": "80/20 random, random_state=42",
+  "n_train": 240204,
+  "n_test": 60051,
+  "test_metrics": {
+    "MAE": 1347.0760498046875,
+    "RMSE": 2542.485004872202,
+    "R2": 0.9873181581497192
+  },
+  "all_models": [
+    {
+      "model": "Linear Regression (one-hot)",
+      "MAE": 4497.6657,
+      "RMSE": 6714.3121,
+      "R2": 0.9116,
+      "train_seconds": 3.7617,
+      "model_size_MB": 0.0047
+    },
+    {
+      "model": "Random Forest",
+      "MAE": 1065.5811,
+      "RMSE": 2714.2368,
+      "R2": 0.9855,
+      "train_seconds": 80.4442,
+      "model_size_MB": 366.8383
+    },
+    {
+      "model": "XGBoost",
+      "MAE": 1347.076,
+      "RMSE": 2542.485,
+      "R2": 0.9873,
+      "train_seconds": 13.1204,
+      "model_size_MB": 2.6451
+    }
+  ],
+  "prediction_error_on_test": {
+    "within_10pct": 0.6470666600056618,
+    "within_20pct": 0.8534245890992657
+  },
+  "by_class_MAE": {
+    "Economy": 838.667236328125,
+    "Business": 2483.982421875
+  }
+}
