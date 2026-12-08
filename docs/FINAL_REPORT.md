@@ -21,9 +21,103 @@
 | Mohammed Ahmed | Data Preparation, Modeling, Evaluation | Feature engineering, encoding and scaling, model training, tuning, overfitting analysis |
 | Mayar | Evaluation, Deployment | Decision rule, Streamlit website, deployment |
 
+**Contents**
+
+| Part | Sections |
+|---|---|
+| A. Project management | 1. Project Planning · 2. Stakeholder Analysis |
+| B. CRISP-DM | 3. Business Understanding · 4. Data Understanding · 5. Data Preparation · 6. Modeling · 7. Evaluation · 8. Deployment |
+| C. System design | 9. Database Design · 10. UI/UX Design |
+| D. Reference | 11. How to reproduce |
+
 ---
 
-## 1. Business Understanding
+# Part A. Project management
+
+## 1. Project Planning
+
+### Scope and goal
+Build, in about two weeks, an end-to-end data science product: collect flight data from three sources, clean it, train a price model, and deploy a website that gives a cheap / reasonable / expensive verdict with a clear decision. Out of scope: live airline prices, booking, and payments.
+
+### Method
+The project follows **CRISP-DM**. Each phase has an owner and ends in a pull request that another member reviews before it is merged into `main`.
+
+| Phase | Deliverable | Where |
+|---|---|---|
+| Business Understanding | Problem, stakeholders, target, metrics, decision rule | This document, slides 1–3 |
+| Data Understanding | Three cleaned datasets, EDA, missing-value analysis | `notebooks/01`–`04` |
+| Data Preparation | Route and API features, encoding and scaling pipeline, SQLite database | `notebooks/05`, `notebooks/07`, `src/` |
+| Modeling | Three model families, Grid and Randomized Search | `notebooks/06` |
+| Evaluation | Train vs test, overfitting, feature importance, band test | `notebooks/06`, `models/model_metrics.json` |
+| Deployment | Public Streamlit website | `app/`, Streamlit Community Cloud |
+
+### Timeline and milestones
+The plan was set on 20 Nov 2026 as a day-by-day timeline with four check-ins (22, 24, 26 and 28 Nov), a buffer day and a submission date (full chart: `docs/Team_Timeline.pdf`).
+
+| Milestone | Planned | Delivered (from the git history) |
+|---|---|---|
+| Data collected and cleaned (Kaggle, Aviationstack, I Know The Pilot) | 19 Nov | 19 Nov (PR #1) |
+| EDA notebook | 21–24 Nov | 23–26 Nov (PR #2, weekday fix in PR #3) |
+| Feature encoding and baseline model | 21 Nov | 28 Nov |
+| Random Forest and XGBoost compared | 24 Nov | 28 Nov |
+| Final pipeline, decision logic and app | 26 Nov | 3 Dec (PR #4) |
+| Presentation deck | 28 Nov | 3 Dec (PR #5) |
+| CRISP-DM review: tuning, train vs test, missing values, multi-page website | — | 3 Dec (PR #6) |
+| Website deployed publicly | 26 Nov | 3 Dec (PR #7) |
+| Documentation and PPTX | 28 Nov | 7 Dec (PR #8) |
+| Database design, planning, stakeholder and UI/UX documentation | 21 Nov (database) | 8 Dec (this version) |
+
+### Changes to the plan
+| Planned | What we did | Why |
+|---|---|---|
+| Model tracking in MLflow, deployment on a Hugging Face Space (Gradio) | Metrics saved to `models/model_metrics.json`; website on **Streamlit Community Cloud** | One Streamlit app could hold the analysis pages and the price check together, and it deploys straight from the GitHub repo |
+| Hand-picked model settings | Grid Search and Randomized Search with 3-fold cross-validation | Required by the instructor's CRISP-DM review |
+| Single-page app | Four pages: Overview, Data insights, Model performance, Check a fare | The deployment should walk through the project, then let the user try the model |
+| Submission on 30 Nov | Discussions scheduled 6–10 Dec | Set by DEPI |
+
+### Risks and how they were handled
+| Risk | Impact | Mitigation |
+|---|---|---|
+| The free API plan returns at most 100 records per route | Thin external features | Used route-level aggregates only; measured the gain honestly (RMSE 2,576 → 2,542) |
+| Scraped deals are US routes in USD | Can't be joined to Indian fares | Kept as market context, excluded from the model |
+| The model file is too big for GitHub (Random Forest: 402 MB) | Can't deploy | Chose XGBoost (2.6 MB), which also has the lowest test RMSE |
+| The free host sleeps after inactivity | Slow first visit | Open the site a few minutes before a demo |
+| An API key was committed to `.env.example` on 19 Nov and removed the same day | Key visible in the git history | Key to be regenerated before the repository is made public; keys now live only in the git-ignored `.env` |
+
+### Way of working
+* One branch per task (`feature/short-name`), a pull request for every change, and a review before merging (README, "Team workflow").
+* Secrets only in `.env`, which git ignores; raw downloads are not committed and can be re-created with `python -m src.data.download_kaggle`.
+
+---
+
+## 2. Stakeholder Analysis
+
+| Stakeholder | Role | Interest | Influence | What they need | How the project serves it |
+|---|---|---|---|---|---|
+| **Travellers** | End users of the website | High | Low | A quick, trustworthy answer: is this fare fair, and what should I do? | Verdict plus a plain-language decision, cheaper airlines on the same route, a warning when an input is outside what the model knows |
+| **Online travel agencies / booking platforms** | Potential client that would embed the price check | High | High | Fewer abandoned searches, more trust, a reason to book on their site | A model behind a simple rule they can tune (the ±% band); a fast, small model (2.6 MB) that is cheap to serve |
+| **Company travel desks** | Potential client approving staff bookings | Medium | Medium | An objective benchmark to approve or question a fare | Predicted "usual price" and the % difference for each booking; `prediction_log` table to keep an audit trail |
+| **Airlines** | Indirectly affected (their prices are judged) | Medium | Medium | Fair comparison with competitors | The verdict compares like with like: same route, class, times, stops and lead time |
+| **DEPI instructors and evaluators** | Assess the project | High | High | CRISP-DM followed end to end, sound methods, clear reasoning and a working deployment | Documentation and slides in CRISP-DM order; tuning, train vs test and missing-value analysis; public website |
+| **Project team** | Build and present the project | High | High | Clear ownership, a shared codebase, a project they can explain | Phase owners, pull requests, one pipeline used by both the notebooks and the website |
+| **Data providers** (Kaggle, Aviationstack, I Know The Pilot) | Source data | Low | Medium | Terms of use, rate limits, `robots.txt` respected | API key kept out of the code; scraper honours `robots.txt` with a 1.5 s delay between requests |
+
+### Power–interest grid
+| | **Low interest** | **High interest** |
+|---|---|---|
+| **High influence** | Keep satisfied: data providers (access can be withdrawn) | Manage closely: DEPI evaluators, booking platforms, the team |
+| **Low influence** | Monitor: airlines | Keep informed: travellers, company travel desks |
+
+### What this means for the design
+* Travellers need a **decision**, not just a number, so every verdict comes with an action ("Book now", "Book if it suits you", "Don't book yet: compare alternatives").
+* Platforms and travel desks need to control false alarms, so the **reasonable band is adjustable** (5–25%), backed by the band test in section 7.
+* Evaluators need to check the work, so every number in the slides and on the website is read from `models/model_metrics.json`, produced by notebook 06.
+
+---
+
+# Part B. CRISP-DM
+
+## 3. Business Understanding
 
 ### The problem
 Airline fares for the **same route and class** vary several-fold. On Delhi → Mumbai in Economy, the cheapest 10% of tickets cost ₹2,410 or less and the priciest 10% cost ₹12,150 or more: about a **5× spread** for the same seat. The price depends on the airline, the time of day, the number of stops and, above all, how many days before departure the ticket is bought. A traveller looking at one fare has no way to tell whether it is a good deal.
@@ -51,7 +145,7 @@ Airline fares for the **same route and class** vary several-fold. On Delhi → M
 
 ---
 
-## 2. Data Understanding
+## 4. Data Understanding
 
 ### Sources
 | Source | Collected by | What we got | Used for |
@@ -98,7 +192,7 @@ No **MNAR** pattern was found, although it can't be fully ruled out for the API 
 
 ---
 
-## 3. Data Preparation
+## 5. Data Preparation
 
 ### Feature engineering (notebook 05)
 - **`route`** = `source_city-destination_city` (30 routes).
@@ -114,7 +208,7 @@ No **MNAR** pattern was found, although it can't be fully ruled out for the API 
 
 ---
 
-## 4. Modeling
+## 6. Modeling
 
 ### Candidates, from simple to complex
 1. **Linear Regression**, then **Ridge** (regularised): the baseline.
@@ -149,7 +243,7 @@ The searches ran on a 60,000-row sample to keep the run time reasonable; the bes
 
 ---
 
-## 5. Evaluation
+## 7. Evaluation
 
 ### Final model: tuned XGBoost
 Chosen because it has the lowest test RMSE, the metric tied to wrong verdicts, a small train–test gap, and a size that deploys easily. Random Forest has a slightly lower MAE but is about 150× larger.
@@ -198,7 +292,7 @@ With ±10%, about a third of normal fares would be labelled cheap or expensive. 
 
 ---
 
-## 6. Deployment
+## 8. Deployment
 
 The model is deployed as a public **Streamlit** website on **Streamlit Community Cloud**: https://flight-price-intelligence-team.streamlit.app. It is built from `app/app.py` on the `main` branch (Python 3.13), so every push to `main` redeploys it.
 
@@ -215,21 +309,143 @@ The website warns when a user picks Business class on an airline that doesn't se
 
 ---
 
-## 7. How to reproduce
+---
+
+# Part C. System design
+
+## 9. Database Design
+
+The three cleaned datasets are loaded into one **SQLite** database, `data/db/flights.db` (about 34 MB), so they share the same cities, airlines and routes and can be analysed with SQL.
+
+* **Schema:** `src/db/schema.sql` (tables, primary and foreign keys, `UNIQUE` and `CHECK` constraints, indexes, a view)
+* **Loader:** `src/db/build_db.py` (`python -m src.db.build_db`; the database file is git-ignored and rebuilt in seconds)
+* **Queries:** `notebooks/07_database.ipynb`
+
+![Entity-relationship diagram](../reports/figures/08_database_erd.png)
+
+### Tables
+| Table | Type | Rows | Primary key | Foreign keys | Purpose |
+|---|---|---|---|---|---|
+| `city` | Lookup | 6 | `city_id` | — | City name and IATA code (DEL, BOM, BLR, MAA, HYD, CCU) |
+| `airline` | Lookup | 14 | `airline_id` | — | Airlines from Kaggle and the API, IATA code, cargo flag |
+| `route` | Lookup | 30 | `route_id` | `source_city_id`, `destination_city_id` → `city` | Ordered city pair; `name` is the model's `route` feature |
+| `route_api_features` | Feature (1:1) | 30 | `route_id` | `route_id` → `route` | External features per route from Aviationstack |
+| `fare` | Fact | 300,255 | `fare_id` | `airline_id` → `airline`, `route_id` → `route` | Kaggle bookings with prices: the training data |
+| `api_flight` | Fact | 902 | `api_flight_id` | `airline_id` → `airline`, `route_id` → `route` | Real flights from Aviationstack (Nov 2026) |
+| `scraped_deal` | Standalone | 724 | `deal_id` | — | I Know The Pilot deals (US routes, USD): no shared keys |
+| `prediction_log` | Application | 0 | `prediction_id` | `airline_id` → `airline`, `route_id` → `route` | One row per fare check on the website |
+
+### Relationships
+* `city` 1 → N `route`, twice (source and destination).
+* `route` 1 → N `fare`, 1 → N `api_flight`, 1 → N `prediction_log`, and 1 → 1 `route_api_features`.
+* `airline` 1 → N `fare`, 1 → N `api_flight`, 1 → N `prediction_log`.
+
+### Design decisions
+* **Normalised to third normal form.** City and airline names are stored once; a fare stores only `airline_id` and `route_id`. The source/destination pair is a `route`, so the model's `route` feature and the API features attach to one key.
+* **Shared lookups join the sources.** Kaggle fares (2022) and API flights (2026) can be compared on the same route and airline through the same keys.
+* **Constraints protect the data.** `CHECK` constraints enforce valid values (price > 0, `days_left` 1–49, class Economy or Business, time slots from a fixed list, verdict CHEAP / REASONABLE / EXPENSIVE); `UNIQUE` stops duplicate cities, airlines and routes; a route can't start and end in the same city. Notebook 07 shows an invalid insert being rejected.
+* **Indexes for the common queries.** `fare(route_id, travel_class, days_left)` serves "price on this route, in this class, by booking window"; `fare(airline_id)` serves airline comparisons; `api_flight(route_id)` serves route summaries.
+* **A view for the model.** `v_fare` joins the tables back into the flat table the notebooks and the model use, with the API features attached.
+* **Missing values stay `NULL` on purpose.** `fare.via` and the API delay columns are nullable, matching the MAR/MCAR analysis in section 4; nothing is imputed in the database.
+* **`prediction_log` is designed for production.** It would record every fare check for auditing (useful to travel desks) and for monitoring the model over time. The free Streamlit host has no persistent disk, so the hosted demo doesn't write to it; notebook 07 shows an insert and a rollback.
+* **Why SQLite.** A single file with no server, built from the repo in seconds, and enough for 300,000 rows. The schema uses standard SQL, so it can move to PostgreSQL for a multi-user deployment.
+
+### Checks (notebook 07)
+* `PRAGMA foreign_key_check`: no violations; `PRAGMA integrity_check`: ok; every fare matches a row in `route_api_features`.
+* The SQL results match the pandas analysis: Economy averages ₹6,571 and Business ₹52,540; Economy fares bought 1–2 days ahead average ₹14,216 against ₹4,919 at 31–49 days; `via` is empty for 97.1% of one-stop flights.
+
+**Example query:** the most expensive Economy routes.
+```sql
+SELECT sc.name AS from_city, dc.name AS to_city, ROUND(AVG(f.price_inr)) AS mean_price
+FROM fare f
+JOIN route r ON r.route_id = f.route_id
+JOIN city sc ON sc.city_id = r.source_city_id
+JOIN city dc ON dc.city_id = r.destination_city_id
+WHERE f.travel_class = 'Economy'
+GROUP BY r.route_id ORDER BY mean_price DESC LIMIT 5;
+```
+Result: Kolkata → Chennai (₹8,012), Chennai → Kolkata (₹7,547), Kolkata → Hyderabad (₹7,489), Kolkata → Bangalore (₹7,472), Kolkata → Mumbai (₹7,406).
+
+---
+
+## 10. UI/UX Design
+
+### Users and their goals
+| User | Goal | What the interface gives them |
+|---|---|---|
+| **Traveller** | "Is this fare OK, and should I book it?" | The Check a fare page: one form, one button, a coloured verdict with an action |
+| **Travel desk or booking-platform analyst** | Understand and trust the benchmark | Data insights and Model performance pages: how prices behave, how accurate the model is |
+| **Evaluator or engineer** | Follow the project and test the model | The four pages in CRISP-DM order: problem → data → model → try it |
+
+### Information architecture
+A sidebar with four pages, in the order of the story:
+
+| Page | Purpose | Main elements |
+|---|---|---|
+| **Overview** | Why the product exists | Business problem with live figures (₹2,410 vs ₹12,150, 5.0× spread), who loses money, how it works, verdict-to-decision table |
+| **Data insights** | What drives the price | Economy / Business switch; charts by days left, airline, stops, departure time; route heatmap; key findings |
+| **Model performance** | How good the model is | Four metric cards, why these metrics, train vs test table and chart, search table, feature importance, caveat |
+| **Check a fare** | Use the model | Three-column flight form, offered fare, check button, verdict, cheaper alternatives |
+
+### Main user flow: checking a fare
+1. Open **Check a fare**. The form is pre-filled with a realistic example (Air India, Delhi → Mumbai, Economy, 15 days ahead, ₹5,000), so the first click already gives a result.
+2. Change the flight details: airline, cities, times, stops, class, duration and days before departure.
+3. Enter the fare offered, in rupees, and press **Check this fare**.
+4. Read the verdict: predicted usual price, your fare, the difference in ₹ and %, and a coloured box with the decision.
+5. If the fare is **expensive**, look at the cheaper airlines the model expects on the same route.
+6. Optionally widen or narrow the reasonable band with the sidebar slider and check again.
+
+### Design decisions
+* **A decision, not just a label.** Each verdict states what to do next, because the user's real question is "should I book?".
+* **Colour carries meaning, text carries it too.** Green for CHEAP, blue for REASONABLE, red for EXPENSIVE; the verdict word is always written out, so the result doesn't rely on colour alone.
+* **Numbers before conclusions.** The three metric cards (predicted, offered, difference) appear above the verdict so the user can see why.
+* **Guard rails instead of silent errors.** Same origin and destination → error. Business class on an airline that doesn't sell it → warning. More than 49 days ahead → the model uses 49 days and says so. Invalid model output → a clear error message.
+* **Honest limits on screen.** The help text explains the ±10% band (about 65% of real fares fall inside it), and a note reminds users the estimate comes from 2022 fares.
+* **User control.** The band slider (5–25%) lets a cautious user reduce false "expensive" alarms.
+* **Consistency.** Wide layout, the same header banner on every page, metric cards for key numbers, and the same rupee formatting throughout.
+* **Per-class scales.** Business fares are about 8× Economy fares, so the insights page shows one class at a time; otherwise the Economy patterns would be flattened.
+
+### Screens
+![Overview](../reports/figures/09_ui_overview.png)
+
+![Data insights](../reports/figures/09_ui_insights.png)
+
+![Model performance](../reports/figures/09_ui_performance.png)
+
+![Check a fare: the form](../reports/figures/09_ui_predict_form.png)
+
+![Check a fare: the verdict](../reports/figures/09_ui_predict_verdict.png)
+
+### Usability checks
+| Scenario | Expected | Result |
+|---|---|---|
+| Default form, ₹5,000 | EXPENSIVE with "Don't book this fare yet" | Predicted ₹3,232, +54.7%, EXPENSIVE ✓ |
+| Same flight, ₹2,500 | CHEAP with "Book now" | −22.6%, CHEAP ✓ |
+| Same city as origin and destination | Clear error, no prediction | "From and To must be different cities." ✓ |
+| Business class on Indigo | Warning shown | Warning that only Air India and Vistara sell Business ✓ |
+| 120 days before departure | Prediction with a warning | Uses 49 days and says so ✓ |
+
+---
+
+# Part D. Reference
+
+## 11. How to reproduce
 
 ```bash
 pip install -r requirements.txt
 python -m src.data.download_kaggle
-# run notebooks/01 to 06 in order
+# run notebooks/01 to 07 in order
+python -m src.db.build_db   # optional: SQLite database
 pip install -r app/requirements.txt
 streamlit run app/app.py
 ```
 
 | Folder | Contents |
 |---|---|
-| `notebooks/` | 01–03 cleaning, 04 EDA, 05 feature engineering, 06 model training |
-| `src/` | Data download, API and scraping scripts, and the `FlightFeatures` pipeline step |
+| `notebooks/` | 01–03 cleaning, 04 EDA, 05 feature engineering, 06 model training, 07 database |
+| `src/` | Data download, API and scraping scripts, the `FlightFeatures` pipeline step, and the database schema and loader (`src/db/`) |
 | `models/` | `model.joblib`, `model_metrics.json`, `model_features.json` |
 | `app/` | The Streamlit website |
-| `reports/` | Cleaning logs, EDA figures, model figures |
+| `reports/` | Cleaning logs, EDA figures, model figures, ER diagram, website screenshots |
 | `presentation/` | Slides (HTML, PDF and PPTX) |
+| `docs/` | This documentation (Markdown and PDF) and the team timeline |

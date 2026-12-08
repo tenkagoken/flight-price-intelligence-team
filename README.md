@@ -93,6 +93,20 @@ pip install -r app/requirements.txt
 streamlit run app/app.py
 ```
 
+## Database
+
+All three cleaned datasets also load into one SQLite database with shared `city`, `airline` and `route` tables:
+
+```bash
+python -m src.db.build_db      # writes data/db/flights.db (git-ignored, about 34 MB)
+```
+
+Schema: `src/db/schema.sql` · SQL queries: `notebooks/07_database.ipynb` · ER diagram: `reports/figures/08_database_erd.png`.
+
+## Documentation
+
+`docs/FINAL_REPORT.md` (PDF: `docs/Flight_Price_Intelligence_Documentation.pdf`) covers project planning, stakeholder analysis, the CRISP-DM phases, database design and UI/UX design.
+
 ## Roadmap
 
 - [x] 1. Acquire Kaggle data
@@ -104,6 +118,7 @@ streamlit run app/app.py
 - [x] 7. I Know The Pilot scraper (respect robots.txt and rate limits)
 - [x] 8. Price-fairness logic (cheap / fair / expensive)
 - [x] 9. Report and dashboard
+- [x] 10. SQLite database and SQL analysis
 
 ## Team workflow
 
